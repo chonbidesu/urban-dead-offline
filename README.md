@@ -29,3 +29,62 @@ Created with AI assistance (using **Gemini** and **ChatGPT**) to iterate on the 
 Because this was built with AI assistance and is still an active work in progress, it isn't perfect—expect rough edges, balance quirks, or glitches. Treat it as a fun sandbox to experiment in rather than a finished replacement.
 
 If you run into bugs or broken interactions, feel free to leave feedback on the Reddit thread with details on how to reproduce the issue so it can be patched in future updates.
+
+# Player Guide: Characters, Saves & Settings
+
+## Starting Out & Character Slots
+By default, the game starts with a premade character because at least one saved file is required.
+
+## Rename the default character:
+Click directly on the character's name or open the Profile option to change it.
+
+## Create a new character:
+Go to Save Slots [character name] and use Create New Character (Creates a Separate Slot). You can create unlimited independent character slots by entering a name, choosing a character type/class, and either picking a starting suburb or leaving it random, then clicking Create Character.
+
+## Manage & back up saves:
+Inside Save Slots, you can switch between characters, delete slots (including the default Survivor 001 character if you want), or export a character as a portable JSON file. Importing a JSON file creates a new slot by default.
+
+# Settings & Sandbox Options
+## Toggles & Actions
+
+Automatic World Simulation: AI survivors and zombies act automatically every 12 seconds (turns can also be advanced manually).
+
+Unlimited AP Mode: Actions cost 0 AP.
+
+Map Fast-Travel: Teleport to any suburb or coordinate from the Malton Map.
+
+Show Coordinates & Barricade Codes on 3x3 Grid
+
+Refill AP (50)
+
+Instant Revive & Full Heal
+
+Grant +500 XP
+
+Spawn Supply Drop Here
+
+Call 3 AI Survivors Here
+
+Attract 5 Zombies Here
+
+AI Starting Level: Set to level 1 or higher for new AI characters; AI characters gain one level every 20 world turns.
+
+## Display & Event Log Preferences
+
+Show suburb and [X, Y] coordinates in location descriptions.
+
+Show only the very last event in "Since your last turn:".
+
+Hide specific event types: Movement, Searches, Combat, and Speech/Radio System.
+
+## Additional Gameplay Settings
+
+Encumbrance limit: Stop picking up found items at 100% encumbrance or higher (a find at 99% is still allowed).
+
+Combat record on profiles: Toggleable, though currently somewhat glitchy.
+
+Simulation interval: 12 seconds by default; can be toggled on or off alongside manual Pass 1 Turn and Pass 5 Turns controls.
+
+Auto-discard items: Select items to automatically discard when found (leave unchecked to keep). Saved separately per character.
+
+Stats page: Appears accurate so far.
