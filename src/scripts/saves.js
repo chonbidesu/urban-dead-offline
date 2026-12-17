@@ -5,6 +5,8 @@ const hasSavePosition = value => isSaveRecord(value) && isSaveCoordinate(value.x
 const isSaveTick = value => Number.isSafeInteger(value) && value >= 0;
 const isSaveItem = item => isSaveRecord(item) && typeof item.name === "string";
 const isSaveSkill = skill => typeof skill === "string";
+const isSaveRadioMessage = message => isSaveRecord(message) && Number.isFinite(message.freq) &&
+  typeof (message.message ?? message.text) === "string";
 const isSaveList = (list, isEntry) => Array.isArray(list) && list.every(isEntry);
 
 let processingWorldTurns = false;
@@ -19,6 +21,7 @@ function hasCharacterSaveShape(state) {
     isSaveRecord(state.blockMods) && Object.values(state.blockMods).every(isSaveRecord) &&
     (state.settings == null || isSaveRecord(state.settings)) &&
     (state.logs == null || isSaveList(state.logs, isSaveRecord)) &&
+    (state.radioMessages == null || isSaveList(state.radioMessages, isSaveRadioMessage)) &&
     (player.radioFreq == null || Number.isFinite(player.radioFreq));
 }
 
@@ -57,6 +60,10 @@ function repairCharacterSave(state) {
     ? Object.fromEntries(Object.entries(state.blockMods).filter(([, block]) => isSaveRecord(block))) : {};
   state.npcs = entries(state.npcs, hasSavePosition);
   state.logs = entries(state.logs, isSaveRecord);
+  if (state.radioMessages != null) {
+    state.radioMessages = isSaveRadioMessage(state.radioMessages)
+      ? [state.radioMessages] : entries(state.radioMessages, isSaveRadioMessage);
+  }
   player.inventory = entries(player.inventory, isSaveItem);
   player.skills = entries(player.skills, isSaveSkill);
   if (!Number.isFinite(player.radioFreq)) player.radioFreq = 27.45;
