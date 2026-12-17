@@ -175,16 +175,21 @@ test('single-file game regressions', { timeout: 30000 }, async t => {
       const badItem = structuredClone(valid);
       badItem.player.inventory = [null];
       const invalidNestedValue = submit(JSON.stringify(badItem));
-      const originalRender = renderAll;
+      const badRadio = structuredClone(valid);
+      Object.assign(badRadio.player, { x: 43, y: 16, inside: true, isZombie: false, inventory: [{ name: 'Radio' }] });
+      badRadio.blockMods['43,16'].transceiver = false;
+      badRadio.radioMessages = { freq: 27.45, message: 'Expected a list of messages' };
+      const invalidRadioHistory = submit(JSON.stringify(badRadio));
+      const originalRender = renderCommunications;
       let renderFailure;
       try {
-        renderAll = () => {
-          originalRender();
+        renderCommunications = (...args) => {
           if (gameState.player.name === valid.player.name) throw new Error('Test render failure');
+          originalRender(...args);
         };
         renderFailure = submit(JSON.stringify(valid));
       } finally {
-        renderAll = originalRender;
+        renderCommunications = originalRender;
       }
 
       const originalWrite = Storage.prototype.setItem;
@@ -195,15 +200,16 @@ test('single-file game regressions', { timeout: 30000 }, async t => {
       } finally {
         Storage.prototype.setItem = originalWrite;
       }
-      return { malformed, invalidNestedValue, renderFailure, storageFailure, alerts, initialId };
+      return { malformed, invalidNestedValue, invalidRadioHistory, renderFailure, storageFailure, alerts, initialId };
     });
     assert.equal(result.malformed, true);
     assert.equal(result.invalidNestedValue, true);
+    assert.equal(result.invalidRadioHistory, true);
     assert.equal(result.renderFailure, true);
     assert.equal(result.storageFailure, true);
-    assert.equal(result.alerts.length, 4);
+    assert.equal(result.alerts.length, 5);
     assert.match(result.alerts[0], /not a valid/);
-    assert.match(result.alerts[3], /Could not save the imported character/);
+    assert.match(result.alerts[4], /Could not save the imported character/);
     await game.reload();
     assert.deepEqual(await game.run(() => [masterStore.activeSlotId, gameState.player.name]),
       [result.initialId, 'Survivor 001']);
@@ -968,6 +974,30 @@ test('single-file game regressions', { timeout: 30000 }, async t => {
       masterStore.activeSlotId, gameState.player.name, masterStore.recovery[0].id,
       JSON.parse(localStorage.getItem(MASTER_STORAGE_KEY)).recovery[0].repaired
     ]), ['slot_1', 'Survivor 001', 'char_broken', false]);
+    assert.deepEqual(game.exceptions, []);
+  });
+
+  await t.test('startup recovers radio messages saved by the old importer', async () => {
+    const message = { freq: 27.45, text: 'Legacy radio transmission' };
+    await game.run(radioMessage => {
+      const state = structuredClone(gameState);
+      Object.assign(state.player, { x: 43, y: 16, inside: true, radioFreq: 27.45, inventory: [{ name: 'Radio' }] });
+      state.settings.autoTick = false;
+      state.blockMods['43,16'].transceiver = false;
+      state.radioMessages = radioMessage;
+      localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify({
+        activeSlotId: 'char_old_radio', slots: { char_old_radio: state }
+      }));
+    }, message);
+    await game.reload();
+    assert.deepEqual(await game.run(() => ({
+      active: masterStore.activeSlotId,
+      available: document.getElementById('radio-messages').textContent,
+      repaired: gameState.radioMessages,
+      original: JSON.parse(masterStore.recovery[0].raw).radioMessages
+    })), { active: 'char_old_radio', available: '[27.45] Legacy radio transmission', repaired: [message], original: message });
+    await game.reload();
+    assert.equal(await game.run(() => masterStore.recovery.length), 1);
     assert.deepEqual(game.exceptions, []);
   });
 
